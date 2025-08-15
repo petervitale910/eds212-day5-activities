@@ -1,0 +1,80 @@
+---
+title: "us_tilapia_imports"
+output: html_document
+date: "2025-08-15"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+#### Setup ####
+
+```{r}
+pacman::p_load("tidyverse", "here", "janitor")
+
+us_tilapia_imports <- read_csv(here::here("data","us_tilapia_imports.csv"))
+
+skimr::skim(us_tilapia_imports)
+
+# horrible horrible columns
+
+
+#better
+
+us_tilapia_imports <- us_tilapia_imports %>% pivot_longer(cols= -country, names_to = "year") #pivot all the columns except country
+
+#lets check the class of year
+class(us_tilapia_imports$year)
+class(us_tilapia_imports$value)
+
+#Bad for both (character) so lets transform into numeric
+us_tilapia_imports<- us_tilapia_imports %>% 
+  mutate(year=as.numeric(year)) %>% 
+  drop_na(value)
+
+#lets make a total count variable
+yearly_tilapia_tot <- us_tilapia_imports %>% 
+  group_by(year) %>% 
+  summarize(tot_vals = sum(value, na.rm = TRUE))
+```
+graphing that 
+
+```{r}
+ggplot(yearly_tilapia_tot, aes(x = year, y = tot_vals))+
+  geom_line()+
+  labs(x = "Year",
+       y = "Total Quantity",
+       title = "Total quantity of fish imported to us 1992 - 2018")+
+  theme_classic()
+```
+And save it 
+
+```{r}
+ggsave(here::here("figs", "us_tilapia_imports_total.png"))
+```
+
+And make one just for some south american countries
+
+```{r}
+country_tilapia_tot <- us_tilapia_imports %>% 
+  filter(country %in% c("Honduras", "Costa Rica", "Ecuador", "Mexico")) 
+
+#ok and plot 
+
+ggplot(country_tilapia_tot, aes(x = year, y = value))+
+  geom_line(aes(color = country))+
+  labs(x = "Year",
+       y = "Value",
+       title = "this graph took too long",
+       legend = "Country")+
+  theme_linedraw()
+  
+```
+
+And save that fuckass plot
+
+```{r}
+ggsave(here::here("figs","fuckasscountrygraph.png"))
+```
+
